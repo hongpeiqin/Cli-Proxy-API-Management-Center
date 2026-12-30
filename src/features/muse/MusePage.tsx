@@ -111,17 +111,36 @@ function Pool({ base }: { base: string }) {
       pending.current = null;
     };
   }, [refresh]);
-  const watch = !!pool?.live && !!(pool.running || pool.queued);
+  const watch = !!pool?.live && !!pool.accounts.length;
+  const interval = pool?.running || pool?.queued ? 15000 : 45000;
   useEffect(() => {
     if (!watch || error) return;
     const id = window.setInterval(() => {
       if (!document.hidden) void refresh();
-    }, 15000);
-    return () => window.clearInterval(id);
-  }, [watch, error, refresh]);
+    }, interval);
+    const visible = () => {
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', visible);
+    };
+  }, [watch, error, refresh, interval]);
   const accounts = pool?.accounts ?? [];
   const count = (state: string) => accounts.filter((a) => a.state === state).length;
   const recovery = firstRecovery(accounts);
+  const eligible = accounts.filter((a) => a.verified && a.enabled && a.state !== 'duplicate');
+  const extra = eligible.filter((a) => a.extraLeft != null);
+  const weekly = eligible.filter((a) => a.used !== null);
+  const compact = (n: number) =>
+    new Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 2 }).format(
+      n
+    );
+  const percent = weekly.length
+    ? Math.round((weekly.reduce((v, a) => v + 100 - (a.used ?? 0), 0) / weekly.length) * 10) / 10 +
+      '%'
+    : '—';
   const stats = [
     ['available', String(count('ready')) + ' / ' + accounts.length],
     ['active', String(pool?.running ?? 0) + ' / ' + (pool?.capacity || '—')],
@@ -132,7 +151,10 @@ function Pool({ base }: { base: string }) {
     <section className={s.wrap} aria-busy={!!busy}>
       <div className={s.head}>
         <div>
-          <h1>{t('nav.muse')}</h1>
+          <h1>
+            {t('nav.muse')}
+            {pool?.device && <span className={s.device}>{pool.device}</span>}
+          </h1>
           <div className={s.meta}>
             {t('muse.snapshot')} · {date(pool?.asOf ?? null)}
           </div>
@@ -161,6 +183,17 @@ function Pool({ base }: { base: string }) {
           )}
         </div>
       </div>
+      {pool?.upstream && (
+        <div className={s.remote}>
+          <div>
+            <strong>{t('muse.upstreamTitle')}</strong>
+            <p>{t('muse.upstreamHelp')}</p>
+          </div>
+          <a href={pool.upstream} target="_blank" rel="noopener noreferrer">
+            {t('muse.openUpstream')} ↗
+          </a>
+        </div>
+      )}
       {error && (
         <div role="alert" className={s.warning}>
           {t('muse.' + error)}
@@ -177,6 +210,24 @@ function Pool({ base }: { base: string }) {
               </div>
             ))}
           </div>
+          {accounts.length > 0 && (
+            <div className={s.totals}>
+              <div>
+                <span>{t('muse.weekRemaining')}</span>
+                <strong>{percent}</strong>
+                <small>{t('muse.readCount', { seen: weekly.length, all: eligible.length })}</small>
+              </div>
+              <div>
+                <span>{t('muse.totalBalance')}</span>
+                <strong>
+                  {extra.length
+                    ? compact(extra.reduce((sum, a) => sum + (a.extraLeft ?? 0), 0)) + ' tokens'
+                    : '—'}
+                </strong>
+                <small>{t('muse.readCount', { seen: extra.length, all: eligible.length })}</small>
+              </div>
+            </div>
+          )}
           {recovery && (
             <div className={s.warning}>{t('muse.recovery', { when: date(recovery) })}</div>
           )}
@@ -218,6 +269,13 @@ function Pool({ base }: { base: string }) {
                         max={100}
                       />
                     )}
+                    <small>
+                      {t('muse.balance')}{' '}
+                      {a.extraLeft == null ? '—' : compact(a.extraLeft) + ' tokens'}
+                      {a.extraUsed != null
+                        ? ' · ' + t('muse.percentUsed', { value: a.extraUsed })
+                        : ''}
+                    </small>
                     <small>{a.reset ? t('muse.reset') + ' ' + a.reset : t('muse.unknown')}</small>
                     <small>
                       {t('muse.read')} {date(a.checked)}
@@ -293,7 +351,7 @@ function Pool({ base }: { base: string }) {
             })}
           </div>
           <div className={s.note}>
-            {t('muse.caveat')}{' '}
+            {t('muse.caveat')} {t('muse.autoRead')}{' '}
             {pool.timeout > 0 ? t('muse.limit', { minutes: Math.round(pool.timeout / 60) }) : null}
           </div>
         </>
@@ -338,7 +396,7 @@ function Pool({ base }: { base: string }) {
       <Modal
         open={login}
         width={1080}
-        title={t('muse.login')}
+        title={[pool?.device, t('muse.login')].filter(Boolean).join(' · ')}
         onClose={() => {
           setLogin(false);
           if (params.has('login')) setParams({}, { replace: true });
@@ -348,7 +406,10 @@ function Pool({ base }: { base: string }) {
           void refresh();
         }}
       >
-        <p className={s.note}>{t('muse.guide')}</p>
+        <p className={s.note}>
+          {pool?.upstream && <strong>{t('muse.localOnly')} </strong>}
+          {t('muse.guide')}
+        </p>
         {missing && (
           <p role="alert" className={s.warning}>
             {t('muse.offline')}

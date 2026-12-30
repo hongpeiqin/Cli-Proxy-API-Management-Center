@@ -1,5 +1,15 @@
 {
   "muse": {
+    "upstreamTitle": "Default Muse requests use the upstream CPA",
+    "upstreamHelp": "This list is local to this device. Manage upstream accounts and their quotas on the upstream console.",
+    "openUpstream": "Open upstream accounts",
+    "weekRemaining": "Average weekly balance",
+    "totalBalance": "Total extra balance",
+    "readCount": "{{seen}} of {{all}} enabled accounts with data",
+    "balance": "Extra",
+    "percentUsed": "{{value}}% used",
+    "localOnly": "New accounts will be saved on this device only.",
+    "autoRead": "Usage is checked after idle periods and on completion. Missing values are excluded.",
     "quotaLimit": "Giới hạn",
     "recovery": "Các tài khoản khả dụng đang tạm nghỉ. Thử lại từ {{when}}. Tác vụ không được giữ đến tuần sau.",
     "offline": "Không thể kết nối.",

@@ -11,12 +11,16 @@ export type MuseAccount = {
   verified: boolean;
   day: number;
   used: number | null;
+  extraLeft?: number | null;
+  extraUsed?: number | null;
   checked: number | null;
   reset: string;
   until: number | null;
   reason: 'weekly' | 'quota' | 'region' | 'timeout' | 'other';
 };
 export type MusePool = {
+  device?: string;
+  upstream?: string;
   asOf: number;
   capacity: number;
   running: number;
@@ -60,6 +64,14 @@ export function parseMusePool(raw: unknown): MusePool {
       enabled: a.enabled === true,
       verified: a.verified === true,
       day: numeric(a.day),
+      extraLeft:
+        typeof a.extraLeft === 'number' && Number.isSafeInteger(a.extraLeft) && a.extraLeft >= 0
+          ? a.extraLeft
+          : null,
+      extraUsed:
+        typeof a.extraUsed === 'number' && a.extraUsed >= 0 && a.extraUsed <= 100
+          ? a.extraUsed
+          : null,
       used: typeof a.used === 'number' && a.used >= 0 && a.used <= 100 ? a.used : null,
       reset: typeof a.reset === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.reset) ? a.reset : '',
       checked: timestamp(a.checked),
@@ -74,6 +86,12 @@ export function parseMusePool(raw: unknown): MusePool {
     };
   });
   return {
+    device: typeof d.device === 'string' ? d.device : undefined,
+    upstream:
+      typeof d.upstream === 'string' &&
+      /^https?:\/\/[^\s/@?#]+\/management\.html#\/muse$/i.test(d.upstream)
+        ? d.upstream
+        : undefined,
     asOf: numeric(d.asOf),
     capacity: numeric(d.capacity),
     running: numeric(d.running),

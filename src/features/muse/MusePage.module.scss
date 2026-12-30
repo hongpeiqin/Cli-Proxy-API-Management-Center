@@ -202,3 +202,57 @@
 .row .remove {
   color: var(--error-color, #be3939);
 }
+
+.device {
+  display: inline-block;
+  margin-left: 12px;
+  vertical-align: middle;
+  padding: 4px 10px;
+  color: var(--primary-color);
+  font-size: 14px;
+  letter-spacing: normal;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+.remote,
+.totals {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+}
+.remote p,
+.totals small {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.remote a {
+  font-weight: 600;
+  color: var(--primary-color);
+  text-decoration: none;
+}
+.remote a:hover {
+  text-decoration: underline;
+}
+.totals > div {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex: 1 1 290px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.totals strong {
+  color: var(--primary-color);
+  font-size: 20px;
+}
+.totals small {
+  margin: 0;
+}

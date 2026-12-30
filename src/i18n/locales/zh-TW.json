@@ -1,5 +1,15 @@
 {
   "muse": {
+    "upstreamTitle": "Default Muse requests use the upstream CPA",
+    "upstreamHelp": "This list is local to this device. Manage upstream accounts and their quotas on the upstream console.",
+    "openUpstream": "Open upstream accounts",
+    "weekRemaining": "Average weekly balance",
+    "totalBalance": "Total extra balance",
+    "readCount": "{{seen}} of {{all}} enabled accounts with data",
+    "balance": "Extra",
+    "percentUsed": "{{value}}% used",
+    "localOnly": "New accounts will be saved on this device only.",
+    "autoRead": "Usage is checked after idle periods and on completion. Missing values are excluded.",
     "quotaLimit": "額度限制",
     "recovery": "可用帳號都在冷卻，最早可於 {{when}} 重試。系統不會保留工作至下週。",
     "offline": "無法連線至登入服務。",

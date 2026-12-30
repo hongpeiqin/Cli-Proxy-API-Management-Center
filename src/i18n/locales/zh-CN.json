@@ -1,5 +1,15 @@
 {
   "muse": {
+    "upstreamTitle": "默认通过 mini CPA 调用 Muse",
+    "upstreamHelp": "下方只管理 Air 本机账号。要给 mini 添加账号、查额度或移除账号，请打开 mini 号池。",
+    "openUpstream": "管理 mini 号池",
+    "weekRemaining": "平均周剩余",
+    "totalBalance": "额外余额合计",
+    "readCount": "已读取 {{seen}} / {{all}} 个启用且有效的账号",
+    "balance": "额外剩余",
+    "percentUsed": "已用 {{value}}%",
+    "localOnly": "这里只授权给 Air 本机。",
+    "autoRead": "闲置 30 分钟后首次调用会检查额度，完成后自动更新。未读到的数值不计入汇总。",
     "quotaLimit": "额度受限",
     "recovery": "可用账号都在冷却，最早可在 {{when}} 重试。系统不会自动留单到下周。",
     "offline": "登录服务暂时无法连接。请检查号池主机。",

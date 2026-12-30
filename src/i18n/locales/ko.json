@@ -1,5 +1,15 @@
 {
   "muse": {
+    "upstreamTitle": "Default Muse requests use the upstream CPA",
+    "upstreamHelp": "This list is local to this device. Manage upstream accounts and their quotas on the upstream console.",
+    "openUpstream": "Open upstream accounts",
+    "weekRemaining": "Average weekly balance",
+    "totalBalance": "Total extra balance",
+    "readCount": "{{seen}} of {{all}} enabled accounts with data",
+    "balance": "Extra",
+    "percentUsed": "{{value}}% used",
+    "localOnly": "New accounts will be saved on this device only.",
+    "autoRead": "Usage is checked after idle periods and on completion. Missing values are excluded.",
     "quotaLimit": "사용량 제한",
     "recovery": "모든 사용 가능 계정이 대기 중입니다. {{when}}부터 다시 시도하세요. 작업은 다음 주까지 보관되지 않습니다.",
     "offline": "로그인 서버에 연결할 수 없습니다.",

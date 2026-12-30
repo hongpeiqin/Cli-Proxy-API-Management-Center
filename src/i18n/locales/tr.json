@@ -1,5 +1,15 @@
 {
   "muse": {
+    "upstreamTitle": "Default Muse requests use the upstream CPA",
+    "upstreamHelp": "This list is local to this device. Manage upstream accounts and their quotas on the upstream console.",
+    "openUpstream": "Open upstream accounts",
+    "weekRemaining": "Average weekly balance",
+    "totalBalance": "Total extra balance",
+    "readCount": "{{seen}} of {{all}} enabled accounts with data",
+    "balance": "Extra",
+    "percentUsed": "{{value}}% used",
+    "localOnly": "New accounts will be saved on this device only.",
+    "autoRead": "Usage is checked after idle periods and on completion. Missing values are excluded.",
     "quotaLimit": "Kullanım sınırı",
     "recovery": "Tüm uygun hesaplar beklemede. {{when}} itibarıyla tekrar deneyin. İşler gelecek haftaya kadar saklanmaz.",
     "offline": "Giriş hizmeti kullanılamıyor.",
