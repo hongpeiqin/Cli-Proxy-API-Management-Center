@@ -674,6 +674,27 @@ export function MainLayout() {
       labelKey: 'nav_groups.observe',
       items: [
         {
+          path: '/muse',
+          labelKey: 'nav.muse',
+          metaKey: 'nav_meta.muse',
+          icon: (
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2.5" y="5" width="13" height="14" rx="3" />
+              <path d="m15.5 10 6-3v10l-6-3Z" />
+              <path d="m7.5 10 3.5 2-3.5 2Z" fill="currentColor" />
+            </svg>
+          ),
+        },
+        {
           path: '/quota',
           labelKey: 'nav.quota_management',
           metaKey: 'nav_meta.quota_management',
