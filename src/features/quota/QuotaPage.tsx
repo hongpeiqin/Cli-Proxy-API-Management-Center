@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 /**
  * 额度查询页：提供商 tabs + 统一卡网格。
  *
@@ -74,6 +75,7 @@ const displayNameFor = (name: string) => name;
 
 export function QuotaPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const connectionStatus = useAuthStore((state) => state.connectionStatus);
   const resolvedTheme: ResolvedTheme = useThemeStore((state) => state.resolvedTheme);
 
@@ -399,6 +401,14 @@ export function QuotaPage() {
         onRefreshPage={handleRefreshPage}
       />
 
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <Button variant="secondary" size="sm" onClick={() => navigate('/muse')}>
+          {t('nav.muse')} · {t('muse.pool')}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => navigate('/muse?login=1')}>
+          {t('muse.login')}
+        </Button>
+      </div>
       <section className={styles.workbench}>
         {/* 提供商导航与搜索工具栏分层，避免不同控件争夺视觉焦点。 */}
         <div className={styles.tabsRow} data-reveal>

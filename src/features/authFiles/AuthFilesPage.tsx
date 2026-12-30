@@ -617,6 +617,14 @@ export function AuthFilesPage() {
         credentialRefreshDisabled={Object.keys(manualRefreshing).length > 0}
         onRefreshCredentials={handleRefreshAllCredentials}
       />
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <Button variant="secondary" size="sm" onClick={() => navigate('/muse')}>
+          {t('nav.muse')} · {t('muse.pool')}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => navigate('/muse?login=1')}>
+          {t('muse.login')}
+        </Button>
+      </div>
       <AuthFileRefreshResults results={refreshResults} onClose={closeRefreshResults} />
       <input
         ref={fileInputRef}

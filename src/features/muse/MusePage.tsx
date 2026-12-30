@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
@@ -23,21 +24,38 @@ function Pool({ base }: { base: string }) {
   const [pool, setPool] = useState<MusePool>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('loading');
-  const [login, setLogin] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const [login, setLogin] = useState(() => params.get('login') === '1' && base === location.origin);
+  const [retry, setRetry] = useState(0);
+  const [remove, setRemove] = useState<MuseAccount>();
+  const [choice, setChoice] = useState('');
   const [frame, setFrame] = useState(false);
   const [connected, setConnected] = useState(false);
   const [missing, setMissing] = useState(false);
   const portal = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
+    if (!login) return;
+    const op = new AbortController();
+    void museApi
+      .open(op.signal)
+      .then(() => {
+        if (!op.signal.aborted) setFrame(true);
+      })
+      .catch(() => {
+        if (!op.signal.aborted) setMissing(true);
+      });
+    return () => op.abort();
+  }, [login, retry]);
+  useEffect(() => {
     if (!frame || !login) return;
     const timer = window.setTimeout(() => {
       setFrame(false);
       setMissing(true);
-    }, 5500);
+    }, 16000);
     function ready(event: MessageEvent) {
       if (
         event.source !== portal.current?.contentWindow ||
-        event.origin !== 'http://127.0.0.1:18611' ||
+        event.origin !== location.origin ||
         event.data !== 'muse-portal-ready'
       )
         return;
@@ -51,7 +69,7 @@ function Pool({ base }: { base: string }) {
     };
   }, [frame, login]);
   const pending = useRef<AbortController | null>(null);
-  const isLocal = location.origin === 'http://127.0.0.1:8317' && base === location.origin;
+  const isLocal = base === location.origin;
   const date = (stamp: number | null) =>
     stamp
       ? new Date(stamp * 1000).toLocaleString(i18n.language, {
@@ -70,7 +88,7 @@ function Pool({ base }: { base: string }) {
     try {
       const result =
         account && act
-          ? await museApi.change(account.label, act, op.signal)
+          ? await museApi.change(account.label, act, op.signal, account.revision)
           : await museApi.get(op.signal);
       if (!op.signal.aborted) {
         setPool(result);
@@ -131,6 +149,8 @@ function Pool({ base }: { base: string }) {
           {isLocal && (
             <Button
               onClick={() => {
+                setChoice('');
+                setConnected(false);
                 setFrame(false);
                 setMissing(false);
                 setLogin(true);
@@ -241,6 +261,32 @@ function Pool({ base }: { base: string }) {
                     >
                       {t('muse.' + action)}
                     </Button>
+                    {isLocal && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={lock || a.state === 'busy'}
+                        onClick={() => {
+                          setChoice(a.label);
+                          setConnected(false);
+                          setFrame(false);
+                          setMissing(false);
+                          setLogin(true);
+                        }}
+                      >
+                        {t('muse.again')}
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className={s.remove}
+                      disabled={lock || !a.revision || a.state === 'busy'}
+                      loading={busy === a.label + 'remove'}
+                      onClick={() => setRemove(a)}
+                    >
+                      {t('muse.remove')}
+                    </Button>
                   </div>
                 </article>
               );
@@ -253,11 +299,51 @@ function Pool({ base }: { base: string }) {
         </>
       )}
       <Modal
+        open={!!remove}
+        width={490}
+        title={t('muse.removeTitle', { name: remove?.label ?? '' })}
+        onClose={() => setRemove(undefined)}
+      >
+        <p className={s.note}>{t('muse.removeHelp')}</p>
+        <div className={s.actions}>
+          <Button variant="secondary" onClick={() => setRemove(undefined)}>
+            {t('common.cancel')}
+          </Button>
+          <Button
+            variant="danger"
+            disabled={
+              !remove ||
+              !!busy ||
+              !!error ||
+              !pool?.live ||
+              !pool.accounts.some(
+                (a) =>
+                  a.label === remove.label &&
+                  a.revision === remove.revision &&
+                  a.state !== 'busy' &&
+                  a.state !== 'duplicate'
+              )
+            }
+            onClick={() => {
+              if (remove) {
+                setRemove(undefined);
+                void refresh(remove, 'remove');
+              }
+            }}
+          >
+            {t('muse.removeConfirm')}
+          </Button>
+        </div>
+      </Modal>
+      <Modal
         open={login}
         width={1080}
         title={t('muse.login')}
         onClose={() => {
           setLogin(false);
+          if (params.has('login')) setParams({}, { replace: true });
+          void museApi.close().catch(() => undefined);
+          setConnected(false);
           setFrame(false);
           void refresh();
         }}
@@ -268,12 +354,12 @@ function Pool({ base }: { base: string }) {
             {t('muse.offline')}
           </p>
         )}
-        {!frame ? (
+        {missing ? (
           <Button
             onClick={() => {
               setConnected(false);
               setMissing(false);
-              setFrame(true);
+              setRetry((n) => n + 1);
             }}
           >
             {t('muse.connect')}
@@ -281,15 +367,17 @@ function Pool({ base }: { base: string }) {
         ) : (
           <>
             {!connected && <p role="status">{t('muse.connecting')}</p>}
-            <iframe
-              ref={portal}
-              hidden={!connected}
-              className={s.frame}
-              title={t('muse.login')}
-              src="http://127.0.0.1:18611/embed"
-              referrerPolicy="no-referrer"
-              sandbox="allow-scripts allow-same-origin"
-            />
+            {frame && (
+              <iframe
+                ref={portal}
+                hidden={!connected}
+                className={s.frame}
+                title={t('muse.login')}
+                src={'/muse-login/' + (choice ? '?select=' + encodeURIComponent(choice) : '')}
+                referrerPolicy="no-referrer"
+                sandbox="allow-scripts allow-same-origin"
+              />
+            )}
           </>
         )}
       </Modal>

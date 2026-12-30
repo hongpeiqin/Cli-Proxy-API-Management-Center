@@ -2,9 +2,10 @@ import { apiClient } from './client';
 
 const statuses = ['ready', 'busy', 'paused', 'cooling', 'invalid', 'duplicate', 'pending'] as const;
 export type MuseStatus = (typeof statuses)[number];
-export type MuseAction = 'quota' | 'pause' | 'resume';
+export type MuseAction = 'quota' | 'pause' | 'resume' | 'remove';
 export type MuseAccount = {
   label: string;
+  revision?: string;
   state: MuseStatus;
   enabled: boolean;
   verified: boolean;
@@ -51,6 +52,10 @@ export function parseMusePool(raw: unknown): MusePool {
     unique.add(a.label);
     return {
       label: a.label,
+      revision:
+        typeof a.revision === 'string' && /^[a-f0-9]{16}$/.test(a.revision)
+          ? a.revision
+          : undefined,
       state: a.state as MuseStatus,
       enabled: a.enabled === true,
       verified: a.verified === true,
@@ -89,11 +94,26 @@ export const museApi = {
   async get(signal: AbortSignal) {
     return parseMusePool(await apiClient.get('/muse/accounts', { signal }));
   },
-  async change(name: string, action: MuseAction, signal: AbortSignal) {
-    if (!/^Muse-(?:0[1-9]|[1-9]\d)$/.test(name) || !['pause', 'resume', 'quota'].includes(action))
+  async open(signal: AbortSignal) {
+    await apiClient.post('/muse/login', {}, { signal });
+  },
+  async close() {
+    await apiClient.delete('/muse/login');
+  },
+  async change(name: string, action: MuseAction, signal: AbortSignal, revision?: string) {
+    if (action === 'remove' && (!revision || !/^[a-f0-9]{16}$/.test(revision)))
+      throw new Error('missing confirmation');
+    if (
+      !/^Muse-(?:0[1-9]|[1-9]\d)$/.test(name) ||
+      !['pause', 'resume', 'quota', 'remove'].includes(action)
+    )
       throw new Error('invalid action');
     return parseMusePool(
-      await apiClient.post('/muse/accounts/' + name + '/' + action, {}, { signal, timeout: 120000 })
+      await apiClient.post(
+        '/muse/accounts/' + name + '/' + action,
+        action === 'remove' ? { confirm: name, revision } : {},
+        { signal, timeout: 120000 }
+      )
     );
   },
 };

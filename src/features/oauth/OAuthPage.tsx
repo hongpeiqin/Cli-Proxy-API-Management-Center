@@ -1,3 +1,4 @@
+import iconMuse from '@/assets/icons/muse-pool.svg';
 import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -148,7 +149,7 @@ export function OAuthPage() {
 
   const dialogCard =
     dialog?.kind === 'oauth' ? providerCards.find((card) => card.id === dialog.id) : undefined;
-  const providerCount = providerCards.length;
+  const providerCount = providerCards.length + 1;
   const sponsorCards = providerCards.filter(isSponsor);
   const regularCards = providerCards.filter((card) => !isSponsor(card));
   // 赞助商卡占级联的第 0 位，其余磁贴顺延
@@ -175,7 +176,7 @@ export function OAuthPage() {
         label={labelOf(card)}
         caption={captionOf(card)}
         icon={iconOf(card)}
-        index={index + tileIndexOffset}
+        index={index + tileIndexOffset + 1}
         status={status}
         statusLabel={tileStatusLabel(status)}
         onOpen={() => openProvider(card)}
@@ -215,7 +216,16 @@ export function OAuthPage() {
           }}
         />
       )}
-      <div className={styles.grid}>{regularCards.map(renderTile)}</div>
+      <div className={styles.grid}>
+        <ProviderTile
+          label="Muse"
+          caption={t('muse.login')}
+          icon={iconMuse}
+          index={0}
+          onOpen={() => navigate('/muse?login=1')}
+        />
+        {regularCards.map(renderTile)}
+      </div>
 
       <section className={styles.section} aria-labelledby={otherMethodsId}>
         <h2 className={styles.sectionLabel} id={otherMethodsId} data-reveal>
@@ -226,14 +236,14 @@ export function OAuthPage() {
             label={VERTEX_LABEL}
             caption={t('vertex_import.file_label')}
             icon={iconVertex}
-            index={regularCards.length + tileIndexOffset}
+            index={regularCards.length + tileIndexOffset + 1}
             onOpen={openVertex}
           />
           <ProviderTile
             label={t('siwc.bind')}
             caption={t('siwc.tile_caption')}
             icon={iconCodex}
-            index={regularCards.length + tileIndexOffset + 1}
+            index={regularCards.length + tileIndexOffset + 2}
             onOpen={openSiwc}
           />
         </div>
