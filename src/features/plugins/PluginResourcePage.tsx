@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -12,6 +12,7 @@ import {
   PLUGIN_RESOURCES_REFRESH_EVENT,
   resolvePluginAssetURL,
 } from './pluginResources';
+import { attachMuseSession } from './museSession';
 import styles from './PluginResourcePage.module.scss';
 
 const hasStatus = (error: unknown, status: number) => isRecord(error) && error.status === status;
@@ -87,6 +88,15 @@ export function PluginResourcePage() {
 
   const iframeSrc = resource ? resolvePluginAssetURL(resource.menu.path, apiBase) : '';
 
+  const release = useRef<(() => void) | undefined>(undefined);
+  useLayoutEffect(
+    () => () => {
+      release.current?.();
+      release.current = undefined;
+    },
+    [apiBase, iframeSrc, pluginID, connected, loading, error]
+  );
+
   return (
     <div className={styles.page}>
       {loading ? (
@@ -115,6 +125,10 @@ export function PluginResourcePage() {
         <iframe
           className={styles.frame}
           src={iframeSrc}
+          onLoad={(event) => {
+            release.current?.();
+            release.current = attachMuseSession(event.currentTarget, pluginID);
+          }}
           title={resource.label}
           referrerPolicy="no-referrer"
           allow="clipboard-read; clipboard-write"
