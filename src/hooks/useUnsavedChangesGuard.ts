@@ -19,6 +19,12 @@ export type UseUnsavedChangesGuardOptions = {
   dialog: UnsavedChangesDialog;
 };
 
+const guards = new WeakMap<EventTarget, number>();
+
+export function hasUnsavedChanges(target: EventTarget) {
+  return (guards.get(target) ?? 0) > 0;
+}
+
 export function guardDocumentExit(
   target: EventTarget,
   enabled: boolean,
@@ -44,7 +50,11 @@ export function guardDocumentExit(
     (event as BeforeUnloadEvent).returnValue = '1';
   };
   target.addEventListener('beforeunload', confirmExit);
-  return () => target.removeEventListener('beforeunload', confirmExit);
+  guards.set(target, (guards.get(target) ?? 0) + 1);
+  return () => {
+    target.removeEventListener('beforeunload', confirmExit);
+    guards.set(target, Math.max(0, (guards.get(target) ?? 0) - 1));
+  };
 }
 
 export function useUnsavedChangesGuard(options: UseUnsavedChangesGuardOptions) {

@@ -187,7 +187,11 @@ export function OAuthPage() {
   ).length;
 
   return (
-    <div className={styles.page} ref={revealRef}>
+    <div
+      className={styles.page}
+      ref={revealRef}
+      data-panel-hold={waitingCount > 0 || dialogOpen || siwcOpen || undefined}
+    >
       <OAuthHeader
         providerCount={providerCount}
         waitingCount={waitingCount}

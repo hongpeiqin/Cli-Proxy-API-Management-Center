@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Outlet, RouterProvider, createHashRouter } from 'react-router-dom';
+import { Navigate, Outlet, RouterProvider, createHashRouter } from 'react-router-dom';
+import { usePanelUpdates } from '@/hooks/usePanelUpdates';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotificationContainer } from '@/components/common/NotificationContainer';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
@@ -9,13 +10,14 @@ import { ProtectedRoute } from '@/router/ProtectedRoute';
 import { useLanguageStore, useNotificationStore, useThemeStore } from '@/stores';
 
 function RootShell() {
+  const revision = usePanelUpdates();
   // Discard notification exit animations together with their session.
   const sessionRevision = useNotificationStore((state) => state.sessionRevision);
   return (
     <>
       <NotificationContainer key={sessionRevision} />
       <ConfirmationModal />
-      <Outlet />
+      <Outlet key={revision} />
       <LoginRevealVeil />
     </>
   );
@@ -41,6 +43,7 @@ const router = createHashRouter([
     element: <RootShell />,
     children: [
       ...devPreviewRoutes,
+      { path: '/muse/*', element: <Navigate to="/plugin-pages/muse-pool/0" replace /> },
       { path: '/login', element: <LoginPage /> },
       {
         path: '/*',
